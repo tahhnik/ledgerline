@@ -1,6 +1,8 @@
 """Chapter 4 checks: the gate stops both kinds of bad release and ships the safe ones."""
 from __future__ import annotations
 
+import runpy
+
 import pytest
 
 from contract_gate import gate, meaning_problems
@@ -37,3 +39,11 @@ def test_safe_releases_ship(client, subject):
 
 def test_missing_samples_do_not_pass():
     assert meaning_problems([])
+
+
+def test_gate_stops_when_v2_is_not_released(client, topic, monkeypatch):
+    monkeypatch.setattr("lab05.SUBJECT", f"{topic}-value")
+    monkeypatch.setattr("sys.argv", ["contract_gate.py", "remove-merchant-id"])
+    with pytest.raises(SystemExit, match="evolve_schema.py"):
+        runpy.run_path("contract_gate.py", run_name="__main__")
+    assert f"{topic}-value" not in client.get_subjects(), "nothing may ship without a version to compare with"
