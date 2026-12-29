@@ -23,6 +23,7 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_HEAP_OPTS: "-Xms512m -Xmx512m"
+      KAFKA_JMX_OPTS: " "    # a space turns JMX off; its random port would listen on every address
     volumes:
       - kafka-data:/var/lib/kafka/data
     healthcheck:
@@ -43,6 +44,7 @@ services:
       SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: PLAINTEXT://127.0.0.1:19092
       SCHEMA_REGISTRY_KAFKASTORE_TOPIC_REPLICATION_FACTOR: 1
       SCHEMA_REGISTRY_HEAP_OPTS: "-Xms256m -Xmx256m"
+      SCHEMA_REGISTRY_JMX_OPTS: " "
     healthcheck:
       test: ["CMD", "ub", "sr-ready", "localhost", "8081", "3"]
       interval: 3s
