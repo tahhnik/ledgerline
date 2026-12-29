@@ -1,11 +1,14 @@
 """Provided for Lab 05: connections, the Lab 04 payment stream, and topic plumbing."""
 from __future__ import annotations
 
+import sys
 import time
+from pathlib import Path
 
 from confluent_kafka import Consumer, Producer, TopicPartition
 from confluent_kafka.admin import AdminClient, NewTopic
-from confluent_kafka.schema_registry import SchemaRegistryClient
+from confluent_kafka.schema_registry import Schema, SchemaRegistryClient
+from confluent_kafka.schema_registry.error import SchemaRegistryError
 from ledgerline.contract import CURRENCIES
 from ledgerline.generator import GeneratorConfig, generate
 
@@ -17,6 +20,16 @@ SUBJECT = f"{TOPIC}-value"
 
 def registry() -> SchemaRegistryClient:
     return SchemaRegistryClient({"url": REGISTRY_URL})
+
+
+def require_schema(client: SchemaRegistryClient, subject: str, schema_path: str, script: str) -> None:
+    """Stop with a clear message if an earlier step has not registered this schema yet."""
+    try:
+        client.lookup_schema(subject, Schema(Path(schema_path).read_text(), "AVRO"))
+    except SchemaRegistryError as err:
+        if err.http_status_code != 404:
+            raise
+        sys.exit(f"{schema_path} is not registered under {subject}. Run this first: python {script}")
 
 
 def producer() -> Producer:

@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import json
+import runpy
 from pathlib import Path
+
+import pytest
 
 from consume_compat import decode_all, make_reader, send
 from evolve_schema import SCHEMA_V2, compatibility_table, release_v2
@@ -41,3 +44,18 @@ def test_v1_reader_survives_the_v2_release(client, topic, add_schema):
     assert ids == {v1_id: 100, v2_id: 100}
     assert all("merchant_category" not in p for p in payments)
     assert {p["event_id"] for p in payments} == {e["event_id"] for e in events}
+
+
+def test_evolve_schema_stops_when_v1_is_not_registered(client, topic, monkeypatch):
+    monkeypatch.setattr("lab05.SUBJECT", f"{topic}-value")
+    with pytest.raises(SystemExit, match="produce_v1.py"):
+        runpy.run_path("evolve_schema.py", run_name="__main__")
+    assert f"{topic}-value" not in client.get_subjects()
+
+
+def test_consume_compat_stops_when_v2_is_not_released(topic, add_schema, monkeypatch):
+    add_schema(topic, SCHEMA_V1)
+    monkeypatch.setattr("lab05.TOPIC", topic)
+    monkeypatch.setattr("lab05.SUBJECT", f"{topic}-value")
+    with pytest.raises(SystemExit, match="evolve_schema.py"):
+        runpy.run_path("consume_compat.py", run_name="__main__")

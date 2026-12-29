@@ -1,6 +1,7 @@
 # Lab 05: one Kafka 4.3.2 broker (KRaft combined mode, 512 MB heap) and Schema Registry 8.3.3
-# (256 MB heap) on the learner VM. Clients use localhost:9092 and localhost:8081; the registry
-# reaches Kafka on 127.0.0.1:19092 and keeps its schemas in the `_schemas` topic.
+# (256 MB heap) on the learner VM. Clients use localhost:9092 and localhost:8081. Every listener
+# is on 127.0.0.1, so other machines cannot reach them. The registry reaches Kafka on
+# 127.0.0.1:19092 and keeps its schemas in the `_schemas` topic.
 name: ep04-lab05
 services:
   kafka:
@@ -10,7 +11,7 @@ services:
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,LOCAL://127.0.0.1:19092,CONTROLLER://127.0.0.1:9093
+      KAFKA_LISTENERS: PLAINTEXT://127.0.0.1:9092,LOCAL://127.0.0.1:19092,CONTROLLER://127.0.0.1:9093
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,LOCAL://127.0.0.1:19092
       KAFKA_INTER_BROKER_LISTENER_NAME: LOCAL
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
@@ -38,7 +39,7 @@ services:
         condition: service_healthy
     environment:
       SCHEMA_REGISTRY_HOST_NAME: localhost
-      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+      SCHEMA_REGISTRY_LISTENERS: http://127.0.0.1:8081
       SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: PLAINTEXT://127.0.0.1:19092
       SCHEMA_REGISTRY_KAFKASTORE_TOPIC_REPLICATION_FACTOR: 1
       SCHEMA_REGISTRY_HEAP_OPTS: "-Xms256m -Xmx256m"

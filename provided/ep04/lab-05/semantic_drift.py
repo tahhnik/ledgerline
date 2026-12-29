@@ -13,7 +13,8 @@ from pathlib import Path
 from confluent_kafka.schema_registry import Schema
 from confluent_kafka.serialization import MessageField, SerializationContext
 
-from lab05 import TOPIC, producer, recreate_topic, registry, to_record, valid_payments
+from lab05 import (SUBJECT, TOPIC, producer, recreate_topic, registry, require_schema, to_record,
+                   valid_payments)
 from produce_v1 import make_serializer
 
 SCHEMA = "schemas/payment_v2.avsc"
@@ -51,6 +52,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--release", choices=RELEASES, required=True)
     release = ap.parse_args().release
+    require_schema(registry(), SUBJECT, SCHEMA, "evolve_schema.py")
     if release == "2.4":
         recreate_topic(TOPIC)
     r = send_release(TOPIC, release)
